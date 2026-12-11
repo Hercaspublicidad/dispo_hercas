@@ -3,9 +3,30 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import JSZip from 'jszip';
 import {readFile} from 'node:fs/promises';
-import { buildProposal, buildIndividualFiche } from '../lib/proposal-cloud.mjs';
+import { buildProposal, buildIndividualFiche, fichePhotoData } from '../lib/proposal-cloud.mjs';
 import {mapRemoteCatalog} from '../lib/catalog-supabase.mjs';
 import {validateTransferInput} from '../lib/valla-transfer.mjs';
+
+test('el encuadre conserva extremos de panorámicas y la altura completa de fotos verticales',async()=>{
+  const image=await sharp({create:{width:2400,height:992,channels:3,background:'white'}}).composite([
+    {input:await sharp({create:{width:300,height:992,channels:3,background:'red'}}).png().toBuffer(),left:0,top:0},
+    {input:await sharp({create:{width:300,height:992,channels:3,background:'blue'}}).png().toBuffer(),left:2100,top:0},
+  ]).png().toBuffer();
+  const pixels=async(data,x,y)=>[...await sharp(Buffer.from(data.split(',')[1],'base64')).extract({left:x,top:y,width:1,height:1}).removeAlpha().raw().toBuffer()];
+  const left=await fichePhotoData(image,{fotoPresentacionLado:'izquierda',fotoPresentacionEncuadre:'lado'});
+  const right=await fichePhotoData(image,{fotoPresentacionLado:'derecha',fotoPresentacionEncuadre:'lado'});
+  assert.ok((await pixels(left,20,496))[0]>220,'se conserva el extremo izquierdo');
+  assert.ok((await pixels(right,1340,496))[2]>220,'se conserva el extremo derecho sin reflejar la foto');
+  const tall=await sharp(image).resize(400,1000,{fit:'fill'}).png().toBuffer();
+  const complete=await fichePhotoData(tall,{fotoPresentacionEncuadre:'completa'});
+  const meta=await sharp(Buffer.from(complete.split(',')[1],'base64')).metadata();
+  assert.equal(meta.width,1360);assert.equal(meta.height,992);
+  assert.ok((await pixels(complete,490,20))[0]>220,'el borde superior izquierdo sigue presente');
+  assert.ok((await pixels(complete,870,970))[2]>220,'el borde inferior derecho sigue presente');
+  const imported=validateTransferInput({codigo:'TEST-BOG-001'},{codigo:'TEST-BOG-001',proveedor:'Aliado',ciudad:'Bogotá',estado:'completo',datos_fuente:{foto_presentacion_lado:'derecha',foto_presentacion_encuadre:'completa'}});
+  assert.equal(imported.datos_fuente.foto_presentacion_lado,'derecha');
+  assert.equal(imported.datos_fuente.foto_presentacion_encuadre,'completa');
+});
 
 test('PowerPoint masivo incluye portada, separadores y precio editable', async () => {
   const photo = await sharp({create:{width:160,height:90,channels:3,background:'#abcde0'}}).png().toBuffer();

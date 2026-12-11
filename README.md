@@ -114,3 +114,11 @@ La primera página del catálogo incluye enlaces privados de sus miniaturas desd
 La imagen reserva su espacio y muestra «Cargando foto…» hasta estar disponible. Si falla un enlace temporal, intenta la API privada de miniaturas y luego la foto completa; si todo falla se indica «Foto no disponible». Las imágenes ya descargadas se muestran sin ocultarlas durante la hidratación. Se respeta la preferencia de movimiento reducido para el indicador animado.
 
 Los enlaces de Storage duran diez minutos; la caché del navegador se renueva antes de su vencimiento. El endpoint valida sesión, permisos, origen y códigos (máximo 50), y excluye vallas archivadas salvo para administradores. La autorización completa se realiza una sola vez en el propio endpoint, sin repetirla en el middleware. Las consultas RLS de vallas y fotos se ejecutan en paralelo y solo se firman las fotos de las vallas autorizadas. Las respuestas con enlaces son privadas y no se guardan en cachés compartidas. Las miniaturas siguen estando en un bucket privado.
+
+### Composición de fotos en presentaciones
+
+En Administración → Editar valla → Fotografía, los botones Izquierda y Derecha guardan `datos_fuente.foto_presentacion_lado`. La ficha individual y las propuestas colocan los datos en el lado opuesto, sin reflejar la fotografía. Las importaciones parciales conservan esta elección.
+
+El encuadre interno `foto_presentacion_encuadre` admite `centro` (predeterminado), `lado` (recorte hacia el lado elegido) y `completa` (conserva toda la foto con márgenes azules). El inventario revisado guarda también el SHA de la foto y la fecha de revisión.
+
+`node --env-file=.env.local scripts/review_fiche_compositions.mjs --prepare` prepara un inventario y hojas de contacto privadas en `_trabajo_fondos/limpieza_fichas/revision-composicion/`. Tras inspeccionarlas, `decisiones.json` y `encuadres.json` deben incluir una elección explícita por código. Ejecutar sin argumentos comprueba las decisiones y que las fotos no cambiaron; `--apply` respalda el inventario, actualiza únicamente los metadatos de composición con control de concurrencia y verifica los resultados. Las vallas sin foto no se modifican.

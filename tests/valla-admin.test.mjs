@@ -11,6 +11,16 @@ import {buildIndividualFiche,buildProposal} from '../lib/proposal-cloud.mjs';
 
 const input = {codigo:'TEST-BOG-001',proveedor:'Aliado',ciudad:'Bogotá',ubicacion:'Carrera 7',estado:'revision_fuente',tarifa_mensual_cop:'1250000',latitud:'',longitud:'',entorno:'exterior',tipo_soporte:'estatica'};
 
+test('admin cambia el lado de la foto y conserva el encuadre revisado al editar o importar otros campos',()=>{
+  const previous={datos_fuente:{foto_presentacion_lado:'derecha',foto_presentacion_encuadre:'completa',foto_presentacion_revision_sha256:'abc'}};
+  assert.equal(validateValla(input,previous).datos_fuente.foto_presentacion_lado,'derecha');
+  const edited=validateValla({...input,foto_presentacion_lado:'izquierda'},previous);
+  assert.equal(edited.datos_fuente.foto_presentacion_lado,'izquierda');
+  assert.equal(edited.datos_fuente.foto_presentacion_encuadre,'completa');
+  assert.equal(mapRemoteCatalog([edited],[],[],[]).records[0].fotoPresentacionEncuadre,'completa');
+  for(const value of ['',true,{},'centro'])assert.throws(()=>validateValla({...input,foto_presentacion_lado:value},previous));
+});
+
 test('sentido y estructura son textos opcionales que se guardan, conservan y muestran en la hoja de vida',()=>{
   const saved=validateValla({...input,sentido:' Norte a sur ',estructura:' Tubular metalica '});
   assert.equal(saved.datos_fuente.sentido,'Norte a sur');assert.equal(saved.datos_fuente.estructura,'Tubular metalica');
