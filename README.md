@@ -117,6 +117,10 @@ Los enlaces de Storage duran diez minutos; la caché del navegador se renueva an
 
 ### Composición de fotos en presentaciones
 
+El campo manual Clasificación se edita desde admin y filtra el catálogo: Valla estática, BTL, CC, DOOH, Producción, Impresión y Espacio urbano. Se guarda en `datos_fuente.clasificacion` con los valores `valla_estatica`, `btl`, `cc`, `dooh`, `produccion`, `impresion` y `espacio_urbano`. Vacío significa Sin clasificar; no se deduce del entorno ni del formato. La columna `clasificacion` se incluye en CSV/ZIP y los archivos antiguos conservan el valor existente. El filtro combina esta elección con los otros filtros y vuelve a la primera página.
+
+### Composición de fotos en presentaciones
+
 En Administración → Editar valla → Fotografía, los botones Izquierda y Derecha guardan `datos_fuente.foto_presentacion_lado`. La ficha individual y las propuestas colocan los datos en el lado opuesto, sin reflejar la fotografía. Las importaciones parciales conservan esta elección.
 
 El encuadre interno `foto_presentacion_encuadre` admite `centro` (predeterminado), `lado` (recorte hacia el lado elegido) y `completa` (conserva toda la foto con márgenes azules). El inventario revisado guarda también el SHA de la foto y la fecha de revisión.
